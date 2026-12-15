@@ -1823,7 +1823,7 @@ AcDbText
  40
 9.36
   1
-Version 1 du 2026-12-15, à valider
+Version 1, validée le 2026-12-15
   7
 CARTE_GRAS
  11
@@ -1857,7 +1857,7 @@ AcDbText
  40
 9.36
   1
-D'après les demandes de Marius du 2026-12-15. En ligne le 2026-12-15.
+D'après les demandes de Marius du 2026-12-15. Codée, mise en ligne et vérifiée dans le navigateur le 2026-12-15.
   7
 CARTE_NORMAL
  11
@@ -10887,7 +10887,7 @@ LWPOLYLINE
 100
 AcDbEntity
   8
-C-F7E9D2
+C-E3ECE5
 100
 AcDbPolyline
  90
@@ -10943,7 +10943,7 @@ HATCH
 100
 AcDbEntity
   8
-C-F7E9D2
+C-E3ECE5
 100
 AcDbHatch
  10
@@ -11047,7 +11047,7 @@ LWPOLYLINE
 100
 AcDbEntity
   8
-C-C8892A
+C-5B8266
 100
 AcDbPolyline
  90

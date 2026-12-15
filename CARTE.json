@@ -2,8 +2,8 @@
  "format": "carte-projet 1",
  "titre": "Calculette Débits de ventilation : le parcours de l'utilisateur",
  "sous_titre": [
-  "Version 1 du 2026-12-15, à valider",
-  "D'après les demandes de Marius du 2026-12-15. En ligne le 2026-12-15."
+  "Version 1, validée le 2026-12-15",
+  "D'après les demandes de Marius du 2026-12-15. Codée, mise en ligne et vérifiée dans le navigateur le 2026-12-15."
  ],
  "titre_pos": [
   40.0,
@@ -177,7 +177,7 @@
    "y": 680.0,
    "l": 240,
    "h": 100.0,
-   "etat": "en_cours",
+   "etat": "fait",
    "titre": "Pilotage par une IA",
    "texte": [
     "skill des notes de calcul"

@@ -19,10 +19,10 @@ depot: https://github.com/mamalric/calculette-debits-ventilation
 Établir en une saisie le tableau des débits de ventilation d'un bâtiment et la note de calcul qui revient sur chaque affaire, sans que la skill des notes de calcul ait à calculer de son côté.
 
 ## État actuel
-Première version publiée le 2026-12-15 à la demande de Marius : https://mamalric.github.io/calculette-debits-ventilation/. Moteur `src/debits.js` (arrêté du 24 mars 1982 ; Code du travail, art. R. 4222-5 et R. 4222-6 ; règlement sanitaire départemental type, art. 64 et 66 ; NF DTU 68.3 pour les entrées d'air, la double flux et le foisonnement ; débit imposé avec son origine), page, note de calcul B27, pilotage par une IA (`b27-outil 1`, préfixe `debits_`). Tests : `node tests/test_debits.js`, dont la concordance avec l'aide au débit de la Calculette Gaines. La carte n'est pas encore validée.
+Première version publiée le 2026-12-15 à la demande de Marius : https://mamalric.github.io/calculette-debits-ventilation/. Moteur `src/debits.js` (arrêté du 24 mars 1982 ; Code du travail, art. R. 4222-5 et R. 4222-6 ; règlement sanitaire départemental type, art. 64 et 66 ; NF DTU 68.3 pour les entrées d'air, la double flux et le foisonnement ; débit imposé avec son origine), page, note de calcul B27, pilotage par une IA (`b27-outil 1`, préfixe `debits_`). Tests : `node tests/test_debits.js`, dont la concordance avec l'aide au débit de la Calculette Gaines. Carte validée le 2026-12-15 (version 1).
 
 ## Prochaine étape
-Essai par Marius sur une affaire réelle, et validation de la carte.
+Essai par Marius sur une affaire réelle.
 
 ## Ce que l'outil ne fait pas
 Dimensionnement des conduits et fuites de réseau, débits, entrées d'air et foisonnement d'une ventilation hygroréglable (avis technique), locaux à pollution spécifique autres que sanitaires, linge et cuisines collectives. Le règlement sanitaire repris est le règlement type : choix de Marius, celui du département étant trop au cas par cas.

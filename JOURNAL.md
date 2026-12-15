@@ -2,6 +2,10 @@
 
 <!-- Dernière entrée en haut. Une entrée par session de travail ou par décision. Date au format AAAA-MM-JJ. -->
 
+## 2026-12-15 (carte validée)
+
+- Marius valide la carte (version 1) et les choix faits : répartition des entrées d'air proposée, simultanéité saisie et justifiée hors logements, 24 m³ par occupant pour les fenêtres des locaux de réunion, restauration et vente.
+
 ## 2026-12-15 (entrées d'air, double flux, fenêtres, foisonnement, publication)
 
 - Demande de Marius : ajouter les entrées d'air, le soufflage d'une double flux, le foisonnement et l'aération par les fenêtres, garder le règlement sanitaire type, et publier comme les autres calculettes.
