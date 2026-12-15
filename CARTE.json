@@ -1,0 +1,229 @@
+{
+ "format": "carte-projet 1",
+ "titre": "Calculette Débits de ventilation : le parcours de l'utilisateur",
+ "sous_titre": [
+  "Version 1 du 2026-12-15, à valider",
+  "D'après les demandes de Marius du 2026-12-15. En ligne le 2026-12-15."
+ ],
+ "titre_pos": [
+  40.0,
+  25.0
+ ],
+ "legende": {
+  "x": 1080.0,
+  "y": 20.0,
+  "l": 700.0,
+  "h": 100.0
+ },
+ "zones": [
+  {
+   "id": "z1",
+   "titre": "Saisie : le bâtiment, local par local",
+   "x": 40.0,
+   "y": 140.0,
+   "l": 1740.0,
+   "h": 200.0
+  },
+  {
+   "id": "z2",
+   "titre": "Calcul : débits des textes et totaux",
+   "x": 40.0,
+   "y": 380.0,
+   "l": 1740.0,
+   "h": 200.0
+  },
+  {
+   "id": "z3",
+   "titre": "Ce que l'outil rend",
+   "x": 40.0,
+   "y": 620.0,
+   "l": 1740.0,
+   "h": 200.0
+  },
+  {
+   "id": "zp",
+   "titre": "Mis de côté pour l'instant",
+   "x": 40.0,
+   "y": 860.0,
+   "l": 1740.0,
+   "h": 200.0
+  }
+ ],
+ "tuiles": [
+  {
+   "id": "a0",
+   "x": 80.0,
+   "y": 200.0,
+   "l": 240,
+   "h": 100.0,
+   "etat": "hors_app",
+   "titre": "Programme et plans",
+   "texte": [
+    "typologies, locaux,",
+    "effectifs, réseaux"
+   ],
+   "note": ""
+  },
+  {
+   "id": "a1",
+   "x": 400.0,
+   "y": 200.0,
+   "l": 240,
+   "h": 100.0,
+   "etat": "fait",
+   "titre": "Logements",
+   "texte": [
+    "par type, avec quantité,",
+    "entrées d'air, double flux"
+   ],
+   "note": ""
+  },
+  {
+   "id": "a2",
+   "x": 680.0,
+   "y": 200.0,
+   "l": 240,
+   "h": 100.0,
+   "etat": "fait",
+   "titre": "Locaux",
+   "texte": [
+    "travail et public"
+   ],
+   "note": ""
+  },
+  {
+   "id": "a3",
+   "x": 960.0,
+   "y": 200.0,
+   "l": 240,
+   "h": 100.0,
+   "etat": "fait",
+   "titre": "Sanitaires et cuisines",
+   "texte": [
+    "linge compris"
+   ],
+   "note": ""
+  },
+  {
+   "id": "a4",
+   "x": 1240.0,
+   "y": 200.0,
+   "l": 240,
+   "h": 100.0,
+   "etat": "fait",
+   "titre": "Débit imposé",
+   "texte": [
+    "avec son origine"
+   ],
+   "note": ""
+  },
+  {
+   "id": "b1",
+   "x": 400.0,
+   "y": 440.0,
+   "l": 240,
+   "h": 100.0,
+   "etat": "fait",
+   "titre": "Débit par local",
+   "texte": [
+    "texte cité, débit retenu",
+    "contrôlé"
+   ],
+   "note": ""
+  },
+  {
+   "id": "b2",
+   "x": 760.0,
+   "y": 440.0,
+   "l": 240,
+   "h": 100.0,
+   "etat": "fait",
+   "titre": "Totaux par réseau",
+   "texte": [
+    "foisonnement, centrale,",
+    "caisson, bâtiment"
+   ],
+   "note": ""
+  },
+  {
+   "id": "c1",
+   "x": 400.0,
+   "y": 680.0,
+   "l": 240,
+   "h": 100.0,
+   "etat": "fait",
+   "titre": "Note de calcul",
+   "texte": [
+    "charte B27, PDF"
+   ],
+   "note": ""
+  },
+  {
+   "id": "c2",
+   "x": 760.0,
+   "y": 680.0,
+   "l": 240,
+   "h": 100.0,
+   "etat": "fait",
+   "titre": "Synthèse et fichier",
+   "texte": [
+    "texte à coller, .json"
+   ],
+   "note": ""
+  },
+  {
+   "id": "c3",
+   "x": 1120.0,
+   "y": 680.0,
+   "l": 240,
+   "h": 100.0,
+   "etat": "en_cours",
+   "titre": "Pilotage par une IA",
+   "texte": [
+    "skill des notes de calcul"
+   ],
+   "note": ""
+  },
+  {
+   "id": "p1",
+   "x": 80.0,
+   "y": 920.0,
+   "l": 240,
+   "h": 100.0,
+   "etat": "de_cote",
+   "titre": "Ventilation hygroréglable",
+   "texte": [
+    "relève de l'avis technique"
+   ],
+   "note": ""
+  },
+  {
+   "id": "p2",
+   "x": 400.0,
+   "y": 920.0,
+   "l": 240,
+   "h": 100.0,
+   "etat": "de_cote",
+   "titre": "Conduits et fuites",
+   "texte": [
+    "Calculette Gaines"
+   ],
+   "note": ""
+  },
+  {
+   "id": "p3",
+   "x": 720.0,
+   "y": 920.0,
+   "l": 240,
+   "h": 100.0,
+   "etat": "de_cote",
+   "titre": "Envoi vers la Calculette Gaines",
+   "texte": [
+    "débits par bouche"
+   ],
+   "note": ""
+  }
+ ],
+ "liens": [],
+ "textes": []
+}

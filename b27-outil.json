@@ -1,0 +1,769 @@
+{
+ "convention": "b27-outil 1",
+ "id": "calculette-debits-ventilation",
+ "nom": "Calculette Débits de ventilation",
+ "version": "1",
+ "url": "https://mamalric.github.io/calculette-debits-ventilation/",
+ "description": "Débits de ventilation réglementaires d'un bâtiment, par logement et par local, totalisés par réseau : logements (arrêté du 24 mars 1982 modifié, art. 3, 4 et 6), entrées d'air et soufflage double flux (NF DTU 68.3 P1-1-2 et P1-1-4), locaux de travail (Code du travail, art. R. 4222-6), locaux recevant du public, sanitaires, linge et cuisines (règlement sanitaire départemental type, art. 64), aération par les fenêtres (art. R. 4222-5 et art. 66 du règlement type), foisonnement (NF DTU 68.3 P1-1-1) et simultanéité par réseau ; contrôle des débits retenus et note de calcul.",
+ "avertissement": "Outil d'aide au dimensionnement à usage professionnel : il ne remplace pas le jugement de l'ingénieur, qui vérifie les hypothèses et signe la note. Le règlement sanitaire repris est le règlement sanitaire départemental type.",
+ "pages": [
+  {
+   "url": "https://mamalric.github.io/calculette-debits-ventilation/",
+   "titre": "Débits de ventilation",
+   "api": "window.B27",
+   "webmcp": true
+  }
+ ],
+ "moteurs": [
+  {
+   "fichier": "src/api_ia.js",
+   "global": "B27_IA",
+   "node": "require('./src/api_ia.js')",
+   "role": "outils, schémas, calcul et résumé"
+  },
+  {
+   "fichier": "src/pilotage_ia.js",
+   "global": "PILOTAGE_IA",
+   "node": "require('./src/pilotage_ia.js')",
+   "role": "partie commune du pilotage par une IA des outils B27"
+  },
+  {
+   "fichier": "src/debits.js",
+   "global": "DEBITS",
+   "node": "require('./src/debits.js')",
+   "role": "débits des textes et totaux"
+  }
+ ],
+ "mcp": {
+  "transport": "stdio",
+  "commande": "node src/mcp_serveur.js",
+  "versions": [
+   "2026-07-28",
+   "2025-11-25"
+  ]
+ },
+ "outils": [
+  {
+   "name": "debits_catalogue",
+   "title": "Valeurs des textes",
+   "description": "Rend les types de ligne et les valeurs des textes (logements, locaux de travail, public, sanitaires et cuisines) avec leurs identifiants. À lire avant de saisir.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "lieu": "partout",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "debits_exemple",
+   "title": "Exemple de projet",
+   "description": "Rend un projet complet (logements sur VMC, bureaux sur centrale) au format attendu par debits_calculer.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "lieu": "partout",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "debits_calculer",
+   "title": "Calculer les débits de ventilation d'un bâtiment",
+   "description": "Calcule les débits réglementaires de chaque logement et local, contrôle les débits retenus, totalise par réseau et pour le bâtiment. Rend conforme, verdict, alertes, textes, hypothèses et completions. Ne modifie rien.",
+   "inputSchema": {
+    "type": "object",
+    "required": [
+     "projet"
+    ],
+    "properties": {
+     "projet": {
+      "type": "object",
+      "description": "Bâtiment à ventiler : une ligne par logement type ou par local.",
+      "properties": {
+       "projet": {
+        "type": "string",
+        "description": "Nom de l'opération."
+       },
+       "lignes": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "type": {
+           "type": "string",
+           "enum": [
+            "logement",
+            "travail",
+            "public",
+            "specifique",
+            "libre"
+           ],
+           "description": "logement : Logement ; travail : Local de travail ; public : Local recevant du public ; specifique : Sanitaires, linge, cuisine ; libre : Débit imposé"
+          },
+          "nom": {
+           "type": "string"
+          },
+          "systeme": {
+           "type": "string",
+           "description": "Réseau (centrale, caisson) qui dessert la ligne : les totaux sont faits par réseau."
+          },
+          "niveau": {
+           "type": "string"
+          },
+          "quantite": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "Nombre d'exemplaires identiques (1 par défaut)."
+          },
+          "pieces": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "logement : nombre de pièces principales."
+          },
+          "cuisine": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "logement : cuisines (1 par défaut)."
+          },
+          "sdb": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "logement : salles de bains ou de douches (1 par défaut)."
+          },
+          "sde": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "logement : autres salles d'eau (0 par défaut)."
+          },
+          "wc": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "logement : WC ayant leur sortie d'air (1 par défaut)."
+          },
+          "wcSalleEau": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "logement : WC situés dans une salle d'eau, sans sortie propre."
+          },
+          "sortieCommune": {
+           "type": "boolean",
+           "description": "logement d'une pièce : salle de bains et WC contigus avec une sortie commune (art. 3)."
+          },
+          "aeration": {
+           "type": "string",
+           "enum": [
+            "sf",
+            "hygro",
+            "df"
+           ],
+           "description": "logement : sf (simple flux autoréglable, par défaut : entrées d'air calculées), hygro (relève de l'avis technique), df (double flux : soufflage calculé)."
+          },
+          "habitat": {
+           "type": "string",
+           "enum": [
+            "collectif",
+            "maison"
+           ],
+           "description": "logement : fuites de l'enveloppe (collectif par défaut)."
+          },
+          "parChambre": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "logement en double flux : soufflage par pièce principale hors séjour, m³/h (30 par défaut)."
+          },
+          "temporisee": {
+           "type": "boolean",
+           "description": "logement : bouche de cuisine à débit maximal temporisé de 20 à 30 minutes, colonne sans appareil à gaz (foisonnement)."
+          },
+          "colonne": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "logement temporisé : nombre de bouches de cuisine sur la même colonne."
+          },
+          "fenetres": {
+           "type": "boolean",
+           "description": "Aération par les seules fenêtres. logement : salles d'eau et WC d'une maison individuelle en zones H2 et H3 ; travail, public, specifique : jugée sur le volume et les ouvrants, refusée avec son motif sinon."
+          },
+          "volume": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "aération par les fenêtres : volume du local, m³."
+          },
+          "ouvrants": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "aération par les fenêtres (public, specifique) : surface des ouvrants, m²."
+          },
+          "categorie": {
+           "type": "string",
+           "enum": [
+            "bureaux",
+            "reunion",
+            "atelier_leger",
+            "atelier"
+           ],
+           "description": "travail : catégorie du local : bureaux (Bureaux, locaux sans travail physique) ; reunion (Locaux de restauration, de vente, de réunion) ; atelier_leger (Ateliers et locaux avec travail physique léger) ; atelier (Autres ateliers et locaux)"
+          },
+          "local_rsd": {
+           "type": "string",
+           "enum": [
+            "ens_premier",
+            "ens_second",
+            "ens_ateliers",
+            "heb_collectif",
+            "heb_chambre",
+            "bureaux",
+            "reunion",
+            "vente",
+            "restauration",
+            "sport_piscine",
+            "sport_autre",
+            "sport_spectateur",
+            "episodique"
+           ],
+           "description": "public : type de local : ens_premier (Enseignement : maternelles, primaires, secondaires du 1er cycle) ; ens_second (Enseignement : secondaires du 2e cycle, universitaires) ; ens_ateliers (Enseignement : ateliers) ; heb_collectif (Hébergement : chambres de plus de 3 personnes, dortoirs, salles de repos) ; heb_chambre (Hébergement : chambre de moins de 3 personnes) ; bureaux (Bureaux et assimilés : accueil, bibliothèques, postes, banques) ; reunion (Réunion : salles de réunion, de spectacle, de culte, clubs, foyers) ; vente (Vente : boutiques, supermarchés) ; restauration (Restauration : cafés, bars, restaurants, cantines, salles à manger) ; sport_piscine (Sport : par sportif, dans une piscine) ; sport_autre (Sport : par sportif, autres locaux) ; sport_spectateur (Sport : par spectateur) ; episodique (Présence épisodique : dépôts, archives, circulations, halls)"
+          },
+          "piece_rsd": {
+           "type": "string",
+           "enum": [
+            "ind_sdb",
+            "ind_sdb_wc",
+            "ind_wc",
+            "col_wc",
+            "col_sdb",
+            "col_sdb_wc",
+            "col_groupes",
+            "col_lavabos",
+            "linge",
+            "office",
+            "cuisine"
+           ],
+           "description": "specifique : pièce : ind_sdb (Usage individuel : salle de bains ou de douches) ; ind_sdb_wc (Usage individuel : salle de bains ou de douches avec WC) ; ind_wc (Usage individuel : WC) ; col_wc (Usage collectif : WC isolé) ; col_sdb (Usage collectif : salle de bains ou douches isolée) ; col_sdb_wc (Usage collectif : salle de bains ou douches avec WC) ; col_groupes (Usage collectif : bains, douches et WC groupés) ; col_lavabos (Usage collectif : lavabos groupés) ; linge (Salle de lavage, séchage et repassage du linge) ; office (Cuisine collective : office relais) ; cuisine (Cuisine collective)"
+          },
+          "occupants": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "travail et public : nombre d'occupants."
+          },
+          "fumer": {
+           "type": "string",
+           "enum": [
+            "interdit",
+            "autorise"
+           ],
+           "description": "public : colonne du tableau (interdit par défaut)."
+          },
+          "surface": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "public (présence épisodique) et salle de linge : surface en m²."
+          },
+          "equipements": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "specifique, groupes et lavabos : nombre N d'équipements."
+          },
+          "repas": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "cuisine collective : repas servis simultanément."
+          },
+          "captage": {
+           "type": "boolean",
+           "description": "cuisine : false si les polluants ne peuvent pas être captés (débits doublés)."
+          },
+          "soufflage": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "libre : débit de soufflage imposé, m³/h."
+          },
+          "extraction": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "libre : débit d'extraction imposé, m³/h."
+          },
+          "source": {
+           "type": "string",
+           "description": "libre : origine du débit imposé."
+          },
+          "retenuAN": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "Air neuf retenu par local, m³/h, s'il diffère du texte."
+          },
+          "retenuEX": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "Extraction retenue par local, m³/h, si elle diffère du texte."
+          }
+         },
+         "required": [
+          "type"
+         ]
+        }
+       },
+       "reseaux": {
+        "type": "object",
+        "description": "Simultanéité par réseau, clé = nom du réseau : appliquée à l'air neuf hors logements, à justifier.",
+        "additionalProperties": {
+         "type": "object",
+         "properties": {
+          "simultaneite": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "Coefficient entre 0 et 1."
+          },
+          "justification": {
+           "type": "string"
+          }
+         }
+        }
+       },
+       "affaire": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "string"
+        },
+        "description": "Champs de la page de garde de la note (projet, lieu, phase, numero, reference, date, indice, moa, archi, etabli, verifie...)."
+       }
+      }
+     }
+    }
+   },
+   "lieu": "partout",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "debits_lire",
+   "title": "Lire le projet de la page",
+   "description": "Rend le projet affiché dans la page et le résumé de son calcul.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "lieu": "page",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "debits_charger",
+   "title": "Charger un projet dans la page",
+   "description": "Remplace le projet de la page par celui donné, recalcule et rend le résumé. Le projet remplacé reste récupérable par debits_restaurer.",
+   "inputSchema": {
+    "type": "object",
+    "required": [
+     "projet"
+    ],
+    "properties": {
+     "projet": {
+      "type": "object",
+      "description": "Bâtiment à ventiler : une ligne par logement type ou par local.",
+      "properties": {
+       "projet": {
+        "type": "string",
+        "description": "Nom de l'opération."
+       },
+       "lignes": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "type": {
+           "type": "string",
+           "enum": [
+            "logement",
+            "travail",
+            "public",
+            "specifique",
+            "libre"
+           ],
+           "description": "logement : Logement ; travail : Local de travail ; public : Local recevant du public ; specifique : Sanitaires, linge, cuisine ; libre : Débit imposé"
+          },
+          "nom": {
+           "type": "string"
+          },
+          "systeme": {
+           "type": "string",
+           "description": "Réseau (centrale, caisson) qui dessert la ligne : les totaux sont faits par réseau."
+          },
+          "niveau": {
+           "type": "string"
+          },
+          "quantite": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "Nombre d'exemplaires identiques (1 par défaut)."
+          },
+          "pieces": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "logement : nombre de pièces principales."
+          },
+          "cuisine": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "logement : cuisines (1 par défaut)."
+          },
+          "sdb": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "logement : salles de bains ou de douches (1 par défaut)."
+          },
+          "sde": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "logement : autres salles d'eau (0 par défaut)."
+          },
+          "wc": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "logement : WC ayant leur sortie d'air (1 par défaut)."
+          },
+          "wcSalleEau": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "logement : WC situés dans une salle d'eau, sans sortie propre."
+          },
+          "sortieCommune": {
+           "type": "boolean",
+           "description": "logement d'une pièce : salle de bains et WC contigus avec une sortie commune (art. 3)."
+          },
+          "aeration": {
+           "type": "string",
+           "enum": [
+            "sf",
+            "hygro",
+            "df"
+           ],
+           "description": "logement : sf (simple flux autoréglable, par défaut : entrées d'air calculées), hygro (relève de l'avis technique), df (double flux : soufflage calculé)."
+          },
+          "habitat": {
+           "type": "string",
+           "enum": [
+            "collectif",
+            "maison"
+           ],
+           "description": "logement : fuites de l'enveloppe (collectif par défaut)."
+          },
+          "parChambre": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "logement en double flux : soufflage par pièce principale hors séjour, m³/h (30 par défaut)."
+          },
+          "temporisee": {
+           "type": "boolean",
+           "description": "logement : bouche de cuisine à débit maximal temporisé de 20 à 30 minutes, colonne sans appareil à gaz (foisonnement)."
+          },
+          "colonne": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "logement temporisé : nombre de bouches de cuisine sur la même colonne."
+          },
+          "fenetres": {
+           "type": "boolean",
+           "description": "Aération par les seules fenêtres. logement : salles d'eau et WC d'une maison individuelle en zones H2 et H3 ; travail, public, specifique : jugée sur le volume et les ouvrants, refusée avec son motif sinon."
+          },
+          "volume": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "aération par les fenêtres : volume du local, m³."
+          },
+          "ouvrants": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "aération par les fenêtres (public, specifique) : surface des ouvrants, m²."
+          },
+          "categorie": {
+           "type": "string",
+           "enum": [
+            "bureaux",
+            "reunion",
+            "atelier_leger",
+            "atelier"
+           ],
+           "description": "travail : catégorie du local : bureaux (Bureaux, locaux sans travail physique) ; reunion (Locaux de restauration, de vente, de réunion) ; atelier_leger (Ateliers et locaux avec travail physique léger) ; atelier (Autres ateliers et locaux)"
+          },
+          "local_rsd": {
+           "type": "string",
+           "enum": [
+            "ens_premier",
+            "ens_second",
+            "ens_ateliers",
+            "heb_collectif",
+            "heb_chambre",
+            "bureaux",
+            "reunion",
+            "vente",
+            "restauration",
+            "sport_piscine",
+            "sport_autre",
+            "sport_spectateur",
+            "episodique"
+           ],
+           "description": "public : type de local : ens_premier (Enseignement : maternelles, primaires, secondaires du 1er cycle) ; ens_second (Enseignement : secondaires du 2e cycle, universitaires) ; ens_ateliers (Enseignement : ateliers) ; heb_collectif (Hébergement : chambres de plus de 3 personnes, dortoirs, salles de repos) ; heb_chambre (Hébergement : chambre de moins de 3 personnes) ; bureaux (Bureaux et assimilés : accueil, bibliothèques, postes, banques) ; reunion (Réunion : salles de réunion, de spectacle, de culte, clubs, foyers) ; vente (Vente : boutiques, supermarchés) ; restauration (Restauration : cafés, bars, restaurants, cantines, salles à manger) ; sport_piscine (Sport : par sportif, dans une piscine) ; sport_autre (Sport : par sportif, autres locaux) ; sport_spectateur (Sport : par spectateur) ; episodique (Présence épisodique : dépôts, archives, circulations, halls)"
+          },
+          "piece_rsd": {
+           "type": "string",
+           "enum": [
+            "ind_sdb",
+            "ind_sdb_wc",
+            "ind_wc",
+            "col_wc",
+            "col_sdb",
+            "col_sdb_wc",
+            "col_groupes",
+            "col_lavabos",
+            "linge",
+            "office",
+            "cuisine"
+           ],
+           "description": "specifique : pièce : ind_sdb (Usage individuel : salle de bains ou de douches) ; ind_sdb_wc (Usage individuel : salle de bains ou de douches avec WC) ; ind_wc (Usage individuel : WC) ; col_wc (Usage collectif : WC isolé) ; col_sdb (Usage collectif : salle de bains ou douches isolée) ; col_sdb_wc (Usage collectif : salle de bains ou douches avec WC) ; col_groupes (Usage collectif : bains, douches et WC groupés) ; col_lavabos (Usage collectif : lavabos groupés) ; linge (Salle de lavage, séchage et repassage du linge) ; office (Cuisine collective : office relais) ; cuisine (Cuisine collective)"
+          },
+          "occupants": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "travail et public : nombre d'occupants."
+          },
+          "fumer": {
+           "type": "string",
+           "enum": [
+            "interdit",
+            "autorise"
+           ],
+           "description": "public : colonne du tableau (interdit par défaut)."
+          },
+          "surface": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "public (présence épisodique) et salle de linge : surface en m²."
+          },
+          "equipements": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "specifique, groupes et lavabos : nombre N d'équipements."
+          },
+          "repas": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "cuisine collective : repas servis simultanément."
+          },
+          "captage": {
+           "type": "boolean",
+           "description": "cuisine : false si les polluants ne peuvent pas être captés (débits doublés)."
+          },
+          "soufflage": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "libre : débit de soufflage imposé, m³/h."
+          },
+          "extraction": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "libre : débit d'extraction imposé, m³/h."
+          },
+          "source": {
+           "type": "string",
+           "description": "libre : origine du débit imposé."
+          },
+          "retenuAN": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "Air neuf retenu par local, m³/h, s'il diffère du texte."
+          },
+          "retenuEX": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "Extraction retenue par local, m³/h, si elle diffère du texte."
+          }
+         },
+         "required": [
+          "type"
+         ]
+        }
+       },
+       "reseaux": {
+        "type": "object",
+        "description": "Simultanéité par réseau, clé = nom du réseau : appliquée à l'air neuf hors logements, à justifier.",
+        "additionalProperties": {
+         "type": "object",
+         "properties": {
+          "simultaneite": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "description": "Coefficient entre 0 et 1."
+          },
+          "justification": {
+           "type": "string"
+          }
+         }
+        }
+       },
+       "affaire": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "string"
+        },
+        "description": "Champs de la page de garde de la note (projet, lieu, phase, numero, reference, date, indice, moa, archi, etabli, verifie...)."
+       }
+      }
+     }
+    }
+   },
+   "lieu": "page",
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "debits_restaurer",
+   "title": "Restaurer le projet d'avant",
+   "description": "Remet dans la page le projet qu'avait remplacé le dernier debits_charger.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "lieu": "page",
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "debits_note",
+   "title": "Note de calcul des débits de ventilation",
+   "description": "Produit la note de calcul à la charte B27 (page de garde, textes, synthèse par réseau, logements, locaux, hypothèses) pour le projet de la page. Option affaire : champs de la page de garde. L'indice ne change qu'à une nouvelle diffusion.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "affaire": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Champs de la page de garde à reprendre."
+     },
+     "sortie": {
+      "type": "string",
+      "enum": [
+       "ouvrir",
+       "telecharger",
+       "html",
+       "resume"
+      ],
+      "default": "ouvrir",
+      "description": "ouvrir : nouvel onglet ; telecharger : fichier .html ; html : rend le HTML complet ; resume : titre et sommaire."
+     }
+    }
+   },
+   "lieu": "page",
+   "annotations": {
+    "readOnlyHint": true,
+    "idempotentHint": true,
+    "openWorldHint": false
+   }
+  }
+ ]
+}

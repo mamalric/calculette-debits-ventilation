@@ -1,0 +1,35 @@
+/* Calculette Débits de ventilation : compléments propres à cet outil. La charte commune reste dans style.css. */
+.barre-projet{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.barre-projet input{flex:1;min-width:180px;font-weight:600}
+.ajouts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-size:13px;color:var(--encre-2);font-weight:600}
+.vide{border:1px dashed var(--trait);border-radius:var(--rayon);padding:26px;text-align:center;color:var(--discret)}
+
+.alertes li.info{background:var(--papier-2);border-color:var(--trait);color:var(--encre-2)}
+
+.hint.haut{margin:0 0 10px}
+table.foisonnement input[type=number]{width:80px;text-align:right}
+table.foisonnement input[type=text]{width:100%;min-width:220px}
+.fiche .champs .case{align-self:center;line-height:1.4}
+
+.fiche .tete{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--trait);flex-wrap:wrap}
+.fiche .tete .nom{flex:1;min-width:160px;font-weight:600}
+.fiche .quantite{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;color:var(--encre-2)}
+.fiche .quantite input{width:70px}
+.fiche.ko{border-color:var(--haute)}
+.fiche .corps{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;padding:12px 14px}
+.fiche .champs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-items:end}
+.fiche .champs .large{grid-column:span 2}
+.fiche .champs .fld, .fiche .debits .fld{margin:0}
+.fiche .resultat{border-left:1px solid var(--trait);padding-left:16px}
+.fiche .debits{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fiche .base{margin:10px 0 0;font-size:12.5px;line-height:1.55;color:var(--encre-2);font-variant-numeric:tabular-nums}
+.fiche .base:empty{display:none}
+.fiche .base b{color:var(--primaire-encre);font-size:13.5px}
+.fiche .base .art{color:var(--discret)}
+.fiche .alertes{margin:8px 0 0}
+.fiche .alertes:empty{display:none}
+@media (max-width: 860px){
+  .fiche .corps{grid-template-columns:minmax(0,1fr)}
+  .fiche .resultat{border-left:0;border-top:1px solid var(--trait);padding:12px 0 0}
+  .fiche .champs .large{grid-column:1 / -1}
+}

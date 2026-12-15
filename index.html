@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Débits de ventilation</title>
+<meta name="description" content="Débits de ventilation réglementaires d'un bâtiment : logements (arrêté du 24 mars 1982), locaux de travail (Code du travail), locaux recevant du public, sanitaires et cuisines (règlement sanitaire départemental type), totaux par réseau et note de calcul B27.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Outils B27">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Débits de ventilation">
+<meta property="og:description" content="Débits de ventilation réglementaires d'un bâtiment, par local et par réseau, avec note de calcul.">
+<meta property="og:url" content="https://mamalric.github.io/calculette-debits-ventilation/">
+<!-- Aperçu du lien (Teams, Outlook...) : image matricielle 1200 x 630, pictogramme au centre pour survivre au recadrage carré -->
+<meta property="og:image" content="https://mamalric.github.io/calculette-debits-ventilation/apercu.jpg?v=1">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Calculette Débits de ventilation, un outil B27 : souffle d'air">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Pictogramme wind de Lucide (licence ISC), comme la carte du Hub. Changer le numéro ?v= quand le dessin change. -->
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=1">
+<link rel="icon" href="favicon.ico?v=1" sizes="48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
+<meta name="theme-color" content="#7da32f">
+<link rel="alternate" type="text/markdown" href="llms.txt" title="Pilotage par une IA">
+<link rel="describedby" type="application/json" href="b27-outil.json">
+<link rel="stylesheet" href="src/style.css?v=1">
+<link rel="stylesheet" href="src/debits.css?v=1">
+<script>try{var t=localStorage.getItem('calculette_ef_theme');document.documentElement.dataset.theme=t||'light';}catch(e){}</script>
+</head>
+<body>
+
+<header>
+  <span class="logo" data-ico="vent" data-ico-taille="20"></span>
+  <div class="titre">
+    <h1>Débits de ventilation</h1>
+    <span class="sub">Débits réglementaires d'un bâtiment : extraction, entrées d'air, double flux, fenêtres et foisonnement, total par réseau</span>
+  </div>
+  <span class="espace"></span>
+  <div class="actions noprint">
+    <button type="button" class="btn sec icone" id="bOuvrir" data-ico="ouvrir" title="Ouvrir un projet enregistré (.json)" aria-label="Ouvrir"></button>
+    <button type="button" class="btn sec icone" id="bEnregistrer" data-ico="telecharger" title="Enregistrer le projet dans un fichier .json" aria-label="Enregistrer"></button>
+    <button type="button" class="btn sec icone" id="btnSynthese" data-ico="copier" title="Synthèse : texte à coller dans un mail, un CCTP ou un VISA" aria-label="Synthèse"></button>
+    <button type="button" class="btn sec icone" id="bNote" data-ico="imprimante" title="Note de calcul : à la charte B27, à enregistrer en PDF" aria-label="Note de calcul"></button>
+    <input type="file" id="fichier" accept=".json,application/json" hidden>
+    <button type="button" class="bouton-icone" id="btnTheme" aria-label="Changer de thème"></button>
+    <button type="button" class="bouton-icone" id="btnApropos" data-ico="engrenage" aria-label="À propos et sources" title="À propos de l'outil"></button>
+  </div>
+  <nav class="onglets noprint" role="tablist" aria-label="Parties du calcul">
+    <button type="button" role="tab" id="tab-locaux" data-onglet="locaux" aria-controls="onglet-locaux" data-ico="immeuble">Locaux et logements</button>
+    <button type="button" role="tab" id="tab-recap" data-onglet="recap" aria-controls="onglet-recap" data-ico="tableau">Récapitulatif</button>
+    <button type="button" role="tab" id="tab-affaire" data-onglet="affaire" aria-controls="onglet-affaire" data-ico="dossier">Affaire et note</button>
+    <span class="espace"></span>
+    <div class="resume" id="resume" aria-live="polite"></div>
+  </nav>
+</header>
+
+<div id="popAide" popover="auto" role="tooltip"></div>
+
+<dialog id="dlgApropos" class="modale noprint" aria-labelledby="dlgAproposTitre">
+  <div class="modale-tete">
+    <h2 id="dlgAproposTitre" data-ico="engrenage" data-ico-taille="15">À propos de l'outil</h2>
+    <span class="espace"></span>
+    <button type="button" class="bouton-icone" id="btnAproposFermer" data-ico="fermer" aria-label="Fermer"></button>
+  </div>
+  <div class="modale-corps" id="aproposCorps"></div>
+</dialog>
+
+<dialog id="dlgSynthese" class="modale noprint" aria-labelledby="dlgSyntheseTitre">
+  <div class="modale-tete">
+    <h2 id="dlgSyntheseTitre" data-ico="copier" data-ico-taille="15">Synthèse du calcul</h2>
+    <span class="espace"></span>
+    <button type="button" class="btn petit" id="btnCopier" data-ico="copier">Copier</button>
+    <button type="button" class="bouton-icone" id="btnSyntheseFermer" data-ico="fermer" aria-label="Fermer"></button>
+  </div>
+  <div class="modale-corps">
+    <textarea class="synthese" id="txtSynthese" readonly aria-label="Synthèse du calcul"></textarea>
+    <p class="hint">Texte brut, à coller dans un mail, un CCTP ou un VISA. Les valeurs suivent les saisies en cours.</p>
+  </div>
+</dialog>
+
+<main class="wrap">
+
+  <section class="onglet" id="onglet-locaux" data-onglet="locaux" role="tabpanel" aria-labelledby="tab-locaux">
+    <div class="barre-projet noprint">
+      <input type="text" id="nomProjet" placeholder="Nom de l'opération" aria-label="Nom de l'opération">
+      <button type="button" class="btn sec petit" id="bExemple" data-ico="ampoule" title="Charger un exemple : logements sur VMC, bureaux sur centrale">Exemple</button>
+      <button type="button" class="btn sec petit" id="bNouveau" data-ico="nouveau" title="Repartir d'un projet vide">Nouveau</button>
+    </div>
+    <div class="ajouts noprint" role="group" aria-label="Ajouter une ligne">
+      <span>Ajouter :</span>
+      <button type="button" class="btn sec petit" data-ajout="logement" data-ico="plus">Logement</button>
+      <button type="button" class="btn sec petit" data-ajout="travail" data-ico="plus">Local de travail</button>
+      <button type="button" class="btn sec petit" data-ajout="public" data-ico="plus">Local recevant du public</button>
+      <button type="button" class="btn sec petit" data-ajout="specifique" data-ico="plus">Sanitaires, linge, cuisine</button>
+      <button type="button" class="btn sec petit" data-ajout="libre" data-ico="plus">Débit imposé</button>
+    </div>
+    <datalist id="listeSystemes"></datalist>
+    <div id="lignes"></div>
+  </section>
+
+  <section class="onglet" id="onglet-recap" data-onglet="recap" role="tabpanel" aria-labelledby="tab-recap" hidden>
+    <div class="panel">
+      <h2 data-ico="tableau">Totaux par réseau</h2>
+      <div class="body">
+        <div id="verdict"></div>
+        <div class="chiffres" id="chiffres"></div>
+        <div class="tableau" id="tabSystemes"></div>
+        <ul class="alertes" id="alertes"></ul>
+      </div>
+    </div>
+    <div class="panel">
+      <h2 data-ico="vent">Foisonnement par réseau</h2>
+      <div class="body">
+        <p class="hint haut">Le foisonnement des cuisines de logement est calculé par ligne. Pour le reste, aucun texte ne fixe de coefficient : à choisir et à justifier ici.</p>
+        <div class="tableau" id="tabFoisonnement"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2 data-ico="livre">Hypothèses</h2>
+      <div class="body"><ul class="hyp" id="hypotheses"></ul></div>
+    </div>
+  </section>
+
+  <section class="onglet" id="onglet-affaire" data-onglet="affaire" role="tabpanel" aria-labelledby="tab-affaire" hidden>
+    <div class="grille">
+      <div>
+        <div class="panel">
+          <h2 data-ico="dossier">Affaire</h2>
+          <div class="body" id="formAffaire"></div>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <h2 data-ico="imprimante">Note de calcul</h2>
+          <div class="body">
+            <p class="hint" style="margin-top:0">La note s'ouvre dans un nouvel onglet, à la charte B27 : page de garde, suivi des révisions, sommaire, textes, débits par logement et par local, totaux par réseau, hypothèses. Ctrl + P pour l'enregistrer en PDF. L'indice ne change qu'à une nouvelle diffusion.</p>
+            <button type="button" class="btn" id="bNote2" data-ico="imprimante">Ouvrir la note de calcul</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pied">
+  <div>Outil d'aide au dimensionnement à usage professionnel, qui ne remplace pas le jugement de l'ingénieur. Le règlement sanitaire repris est le règlement sanitaire départemental type. Méthode et sources : rouage en haut à droite.</div>
+  <div class="noprint">Tout le calcul se fait dans le navigateur : rien n'est envoyé ni conservé ailleurs, hormis le dernier projet et le choix du thème, gardés dans ce navigateur.</div>
+  <div class="noprint">Pilotable par une IA (calcul et note) : <a href="llms.txt">llms.txt</a>.</div>
+</footer>
+
+<script src="src/charte.js?v=1"></script>
+<script src="src/icones.js?v=1"></script>
+<script src="src/debits.js?v=1"></script>
+<script src="src/pilotage_ia.js?v=1"></script>
+<script src="src/api_ia.js?v=1"></script>
+<script src="src/charte_b27.js?v=1"></script>
+<script src="src/note_b27.js?v=1"></script>
+<script src="src/page.js?v=1"></script>
+</body>
+</html>

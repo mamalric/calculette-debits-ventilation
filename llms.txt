@@ -1,0 +1,40 @@
+# Calculette Débits de ventilation (outils B27)
+
+> Débits de ventilation réglementaires d'un bâtiment, par logement et par local, totalisés par réseau : logements (arrêté du 24 mars 1982 modifié, art. 3 et 4), locaux de travail (Code du travail, art. R. 4222-6), locaux recevant du public, sanitaires, linge et cuisines (règlement sanitaire départemental type, art. 64), débits imposés ; note de calcul. Mêmes outils dans la page (window.B27 et WebMCP), en Node et par un serveur MCP local.
+
+Base URL: https://mamalric.github.io/calculette-debits-ventilation/
+
+Outil d'aide au dimensionnement à usage professionnel : il ne remplace pas le jugement de l'ingénieur. Le règlement sanitaire repris est le règlement sanitaire départemental type. Rien n'est envoyé à un serveur.
+
+## Trois façons de piloter
+
+1. Navigateur : ouvrir `index.html`, puis `B27.outils()` et `await B27.appeler(nom, entree)`.
+2. Code : `node -e "const IA = require('./src/api_ia.js'); console.log(JSON.stringify(IA.calculer(IA.exemple()).resume, null, 1))"`.
+3. Serveur MCP local : `claude mcp add debits-ventilation -- node <dossier>/src/mcp_serveur.js`.
+
+## Outils
+
+- `debits_catalogue` : types de ligne et valeurs des textes, avec leurs identifiants.
+- `debits_exemple` : un projet complet au bon format.
+- `debits_calculer { projet }` : débits par ligne (avec entrées d'air, soufflage double flux et foisonnement), totaux par réseau et pour le bâtiment, alertes, hypothèses.
+- Dans la page seulement : `debits_lire`, `debits_charger { projet }`, `debits_restaurer`, `debits_note { affaire, sortie }`.
+
+## Format du projet
+
+`{ "projet": "nom", "lignes": [ ... ], "affaire": { } }`, une ligne par logement type ou par local : `type`, `nom`, `systeme` (réseau), `niveau`, `quantite`, puis selon le type :
+
+- `logement` : `pieces`, `cuisine`, `sdb`, `sde`, `wc`, `wcSalleEau`, `sortieCommune`, `aeration` (`sf`, `hygro`, `df`), `habitat` (`collectif`, `maison`), `parChambre` (double flux), `temporisee` et `colonne` (foisonnement), `fenetres` (maison individuelle, zones H2 et H3).
+- `travail` : `categorie`, `occupants`.
+- `public` : `local_rsd`, `occupants` ou `surface`, `fumer`.
+- `specifique` : `piece_rsd`, `equipements`, `surface`, `repas`, `captage`.
+- `libre` : `soufflage`, `extraction`, `source`.
+
+Aération par les seules fenêtres (`travail`, `public`, `specifique`) : `fenetres`, `volume`, `surface`, `ouvrants` ; elle est refusée avec son motif quand le texte ne l'admet pas. Simultanéité d'un réseau : `reseaux: { "CTA 1": { "simultaneite": 0.85, "justification": "..." } }`.
+
+`retenuAN` et `retenuEX` remplacent le débit du texte par local ; une valeur plus faible est signalée. Le schéma complet est dans `b27-outil.json`.
+
+## Déroulé type
+
+1. Lire `debits_catalogue` et `debits_exemple`.
+2. Saisir une ligne par logement type et par local, avec son réseau ; demander les effectifs plutôt que les supposer.
+3. `debits_calculer`, corriger les erreurs, rapporter les alertes et les completions.
